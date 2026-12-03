@@ -542,24 +542,49 @@ def _send_engine_loaded_buffers(ep_layers: dict[str, EPMoELayerBase], forwarder:
                 forwarder.send(f"{layer_name}.{attr}", data)
 
 
+_DENSE_GATHER_AHEAD = 4
+
+
 def _send_dense_weights(
     model: torch.nn.Module,
     ep_layers: dict[str, EPMoELayerBase],
     forwarder: _HubForwarder | None,
     folds: LoraFolds,
 ) -> None:
-    """COLLECTIVE. One ``full_tensor()`` over FSDP2 DP and TP, the hand-sliced TP shards through their own drain;
-    refuses a PEFT fold target the push did not send."""
+    """COLLECTIVE. One ``full_tensor()`` over FSDP2 DP and TP, pipelined ``_DENSE_GATHER_AHEAD`` tensors ahead on a
+    side CUDA stream, plus the hand-sliced TP shards through their own drain; refuses a PEFT fold target the push did
+    not send."""
     folded: set[int] = set()
-    # Stream gather→send→drop (a dict = full dense copy/rank: OOM at 70B+); param order keeps collectives in step.
-    for name, param in _dense_params(model, ep_layers):
+    params = list(_dense_params(model, ep_layers))
+    stream = collective_side_stream()
+    issued: deque[tuple[str, torch.Tensor | None, torch.cuda.Event | None]] = deque()
+
+    def issue(index: int) -> None:
+        name, param = params[index]
         if id(param) in folds:
             folded.add(id(param))
-        data = materialize_dtensor(lora_folded_data(param, folds))
+        if stream is None:
+            data = materialize_dtensor(lora_folded_data(param, folds))
+            issued.append((name, data, None))
+            return
+        with torch.cuda.stream(stream):
+            data = materialize_dtensor(lora_folded_data(param, folds))
+            ev = torch.cuda.Event()
+            ev.record(stream)
+        issued.append((name, data, ev))
+
+    for index in range(min(_DENSE_GATHER_AHEAD, len(params))):
+        issue(index)
+    for index in range(len(params)):
+        if index + _DENSE_GATHER_AHEAD < len(params):
+            issue(index + _DENSE_GATHER_AHEAD)
+        name, data, ev = issued.popleft()
+        if ev is not None and data is not None and data.is_cuda:
+            torch.cuda.current_stream(data.device).wait_event(ev)
         if forwarder is not None:
             # An unfolded param aliases the live weight; the client snapshots it, so no clone.
             forwarder.send(name, data)
-        # Dropped before the next gather, so two full tensors are never alive at once.
+        # Dropped once handed off, so only the bounded gather-ahead window is alive.
         del data
     _reject_unpushed_folds(model, folds, folded)
 

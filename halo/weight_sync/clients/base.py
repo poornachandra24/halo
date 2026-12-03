@@ -269,6 +269,7 @@ class WeightSyncClientBase(UpdateStream, ABC):
         # The engine answered the open.
         self._update_session_confirmed = False
         self._transport: Any = None
+        self._pending_declare: AsyncCall | None = None
         # The launch this client's group formed with, ``None`` when unread.
         self._group_instance: str | None = None
         # Set by a group that releases the engine's half of its group itself, beside the trainer's.
@@ -666,6 +667,7 @@ class WeightSyncClientBase(UpdateStream, ABC):
     def abort_weight_update(self):
         """Close an update the sync opened but cannot finish and drop the buffer; never raises. Once a chunk went
         out there is no state to return to, so the engine stays paused (:meth:`_mark_unusable`)."""
+        self._pending_declare = None
         self.drain_param_buffer()
         self.release_chunk_staging()
         if not self._update_open:
@@ -833,15 +835,33 @@ class WeightSyncClientBase(UpdateStream, ABC):
         except Exception as e:  # a paused server wedges later rollouts, but so does raising
             logger.warning(f"Failed to resume paused {self.BACKEND_NAME} server {context}: {e}")
 
+    def _wait_pending_declare(self) -> None:
+        """Wait for the previous in-flight chunk declaration before declaring the next or closing."""
+        pending = self._pending_declare
+        if pending is None:
+            return
+        self._pending_declare = None
+        try:
+            pending.wait(timeout=CHUNK_SYNC_TIMEOUT_S)
+        except Exception as e:
+            self._fail_chunk(e, pending)
+
     def _broadcast_chunk(self, chunk: list[tuple[str, torch.Tensor]], final: bool) -> None:
-        """Declare and broadcast one chunk, returning once the engine has it; ``final`` marks the last."""
+        """Declare and broadcast one chunk, overlapping the engine's receive/reload with the next gather."""
+        self._wait_pending_declare()
         self.prepare_chunk_send(chunk)
         declared = self.declare_chunk(chunk, final)
         try:
             self.send_chunk(chunk)
-            declared.wait(timeout=CHUNK_SYNC_TIMEOUT_S)
         except Exception as e:
             self._fail_chunk(e, declared)
+        if final:
+            try:
+                declared.wait(timeout=CHUNK_SYNC_TIMEOUT_S)
+            except Exception as e:
+                self._fail_chunk(e, declared)
+        else:
+            self._pending_declare = declared
 
     def _raise_if_server_failed(self, error: Exception, server_call: AsyncCall, hint: str = "") -> None:
         """Raise ``error`` naming the server's own failure, which sits on an unjoined thread, when it recorded one."""
@@ -916,6 +936,7 @@ class WeightSyncClientBase(UpdateStream, ABC):
         """Send ``tail`` and close the update; the resume follows."""
         try:
             self._transmit_chunk(tail, final=True)
+            self._wait_pending_declare()
             self.release_send_buffers()
             self.end_engine_update(flushed=bool(tail))
         finally:
