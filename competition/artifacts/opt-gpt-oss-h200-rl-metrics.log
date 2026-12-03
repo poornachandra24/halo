@@ -1,0 +1,23 @@
+# Track 1 (opt-gpt-oss) Benchmark & Verification Log
+# Model: unsloth/gpt-oss-20b-BF16
+# Reference Row: gpt-oss-20b-weight-sync-ep2
+# Config: scripts/benchmarks/reference/configs/gpt-oss-20b-online-grpo-ep2.yaml
+# Base Commit: db5cca3f2f529557a50dc9c76d116469dfbbdb32
+# Head Commit (code): b0c3efbe
+# Hardware: H200 (2x H200 trainer pod + 1x H200 vLLM pod, cross-pod NCCL_NET=Socket, NCCL_IB_DISABLE=1)
+# Metric Tool: scripts/benchmarks/reference/rl_metrics.py grpo-online --gpus 3 --sync
+
+## 1. Paired 3-Repeat Benchmark (HF Jobs: 6b11cc109a452457e186239d + 6b11d9d0eac0109646acac54)
+BASE REPEAT 1: {"samples_per_second_per_gpu": 0.15283857872819875, "seconds_per_sync": 9.555553913116455, "reward_window_mean": 0.7569444444444444}
+BASE REPEAT 2: {"samples_per_second_per_gpu": 0.19772936551968542, "seconds_per_sync": 9.418257713317871, "reward_window_mean": 0.8680555555555556}
+BASE REPEAT 3: {"samples_per_second_per_gpu": 0.189715738386002, "seconds_per_sync": 9.126739501953125, "reward_window_mean": 0.8402777777777778}
+BASE MEDIAN:   seconds_per_sync = 9.418257713317871 s | samples_per_second_per_gpu = 0.189715738386002 | reward_window_mean = 0.8402777777777778
+
+HEAD REPEAT 1: {"samples_per_second_per_gpu": 0.15796611672303354, "seconds_per_sync": 9.106473445892334, "reward_window_mean": 0.7916666666666666}
+HEAD REPEAT 2: {"samples_per_second_per_gpu": 0.18233678905179398, "seconds_per_sync": 9.224023818969727, "reward_window_mean": 0.8263888888888888}
+HEAD REPEAT 3: {"samples_per_second_per_gpu": 0.15755111159261803, "seconds_per_sync": 10.865713596343994, "reward_window_mean": 0.8472222222222222}
+HEAD MEDIAN:   seconds_per_sync = 9.224023818969727 s | samples_per_second_per_gpu = 0.15796611672303354 | reward_window_mean = 0.8263888888888888
+
+## 2. Exactness Verification (HF Job: 6b11c96c9a452457e1862027, commit b0c3efbe)
+# Command: HALO_TEST_PUSH_EXACT_FRESH=1 python3 scripts/tests/test_weight_push_exact.py --family gpt_oss --backend vllm --ep-size 2 (with flex_attention)
+RESULT: PASS (10/10 rounds; unchanged/max: 0.0; differ: 0 across 411 tensors and 2,025 positions)
