@@ -96,18 +96,36 @@ class ChunkStager(ABC):
 
 
 class PackedChunkStager(ChunkStager):
-    """A chunk packed into byte buffers of the packed wire format, one fresh allocation per chunk."""
+    """A chunk packed into byte buffers of the packed wire format on a dedicated staging stream, overlapping packing
+    with both upstream gathers and downstream NCCL broadcasts."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._stream: torch.cuda.Stream | None = None
 
     @property
     def staged_bytes(self) -> int:
         return 0 if self._staged is None else sum(buffer.nbytes for buffer in self._staged.wire)
 
     def _stage(self, tensors: Sequence[torch.Tensor], readers: list[torch.cuda.Event]) -> StagedChunk:
-        stream = torch.cuda.current_stream(tensors[0].device) if tensors[0].is_cuda else None
-        if stream is not None:
-            for tensor in tensors:
-                hold_for_stream(tensor, stream)
-        return StagedChunk(tensors, pack_tensors(tensors), _record_ready(stream))
+        if not tensors[0].is_cuda:
+            return StagedChunk(tensors, pack_tensors(tensors), None)
+        device = tensors[0].device
+        producer_ready = _record_ready(torch.cuda.current_stream(device))
+        if self._stream is None:
+            with torch.cuda.device(device):
+                self._stream = torch.cuda.Stream(device=device)
+        stream = self._stream
+        for tensor in tensors:
+            hold_for_stream(tensor, stream)
+        with _on(stream):
+            if producer_ready is not None:
+                stream.wait_event(producer_ready)
+            for reader in readers:
+                stream.wait_event(reader)
+            wire = pack_tensors(tensors)
+            ready = _record_ready(stream)
+        return StagedChunk(tensors, wire, ready)
 
     def _drop_buffers(self) -> None:
         """Nothing is held between chunks beyond the last one."""
