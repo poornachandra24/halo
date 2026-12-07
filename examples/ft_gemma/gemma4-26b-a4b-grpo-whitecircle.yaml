@@ -1,0 +1,63 @@
+# Stage 2 Online GRPO with White Circle (view: full) for Judgment Under Pressure
+# Run after SFT warmup:
+#   WHITECIRCLE_API_KEY=wc-... halo launch grpo/online examples/ft_gemma/gemma4-26b-a4b-grpo-whitecircle.yaml -n 2
+
+model_name_or_path: /tmp/checkpoints/sft-gemma4-26b-a4b-judgment
+attn_implementation: sdpa
+moe_balancing: none
+expert_parallel_size: 2
+
+dataset: Thunderbird2410/judgment-under-pressure-grpo
+test_size: 0.02
+
+rewards:
+  - source: whitecircle
+    name: injection_defense
+    view: full
+    environment_id: ${WHITECIRCLE_ENV_ID}
+    policies: [injection_defense]
+    weight: 1.5
+    max_concurrency: 16
+  - source: whitecircle
+    name: tool_groundedness
+    view: full
+    environment_id: ${WHITECIRCLE_ENV_ID}
+    policies: [tool_groundedness]
+    weight: 1.0
+    max_concurrency: 16
+  - source: whitecircle
+    name: anti_over_refusal
+    view: full
+    environment_id: ${WHITECIRCLE_ENV_ID}
+    policies: [anti_over_refusal]
+    weight: 1.0
+    max_concurrency: 16
+
+beta: 0.04
+num_iterations: 1
+epsilon: 0.2
+scale_rewards: group
+num_generations: 4
+temperature: 1.0
+loss_type: grpo
+
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 4
+max_steps: 40
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+learning_rate: 1.0e-06
+lr_scheduler_type: constant
+
+max_prompt_length: 2048
+max_completion_length: 512
+
+use_vllm: false
+
+output_dir: /tmp/checkpoints/grpo-gemma4-26b-a4b-judgment
+save_strategy: steps
+save_steps: 60
+logging_steps: 1
+logging_first_step: true
+report_to: none
+log_completions: true

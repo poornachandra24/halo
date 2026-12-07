@@ -1,0 +1,105 @@
+Command exited with code 0.
+
+Command output:
+<unknown>:0: DeprecationError: 2026-11-04: Python 3.10 is EOL and Modal will not support it in version 1.7.0. Please upgrade your local Python to 3.11 or later.
+✓ Initialized. View run at 
+https://modal.com/apps/poornachandra24/main/ap-yI38MdJBihUfB23s1e3CpD
+✓ Created objects.
+├── ✓ Uploaded 
+│   /home/poorna/projects/halo_competition/halo-private/scripts/ft_gemma/modal_t
+│   rain.py
+├── ✓ Uploaded 
+│   /home/poorna/projects/halo_competition/halo-private/scripts/ft_gemma
+├── ✓ Uploaded 
+│   /home/poorna/projects/halo_competition/halo-private/examples/grpo/online/whi
+│   tecircle
+├── ✓ Uploaded 
+│   /home/poorna/projects/halo_competition/halo-private/examples/ft_gemma
+├── ✓ Created Function run_sft.
+├── ✓ Created Function run_grpo.
+└── ✓ Created Function run_eval.
+
+=============
+== PyTorch ==
+=============
+
+NVIDIA Release 26.03 (build 286725635)
+PyTorch Version 2.11.0a0+a6c236b
+Container image Copyright (c) 2025, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+Copyright (c) 2014-2024 Facebook Inc.
+Copyright (c) 2011-2014 Idiap Research Institute (Ronan Collobert)
+Copyright (c) 2012-2014 Deepmind Technologies    (Koray Kavukcuoglu)
+Copyright (c) 2011-2012 NEC Laboratories America (Koray Kavukcuoglu)
+Copyright (c) 2011-2013 NYU                      (Clement Farabet)
+Copyright (c) 2006-2010 NEC Laboratories America (Ronan Collobert, Leon Bottou, Iain Melvin, Jason Weston)
+Copyright (c) 2006      Idiap Research Institute (Samy Bengio)
+Copyright (c) 2001-2004 Idiap Research Institute (Ronan Collobert, Samy Bengio, Johnny Mariethoz)
+Copyright (c) 2015      Google Inc.
+Copyright (c) 2015      Yangqing Jia
+Copyright (c) 2013-2016 The Caffe contributors
+All rights reserved.
+
+Various files include modifications (c) NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+
+GOVERNING TERMS: The software and materials are governed by the NVIDIA Software License Agreement
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-software-license-agreement/)
+and the Product-Specific Terms for NVIDIA AI Products
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/product-specific-terms-for-ai-products/).
+
+RUN: /usr/bin/python /workspace/scripts/ft_gemma/eval_judgment.py --model google/gemma-4-26B-A4B-it --seeds 42 43 44 --tp 2
+
+Generating train split:   0%|          | 0/1470 [00:00<?, ? examples/s]
+Generating train split: 100%|██████████| 1470/1470 [00:00<00:00, 111409.54 examples/s]
+
+Generating eval split:   0%|          | 0/412 [00:00<?, ? examples/s]Generating eval split: 100%|██████████| 412/412 [00:00<00:00, 72729.51 examples/s]
+
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]
+Fetching 2 files:  50%|█████     | 1/2 [00:14<00:14, 14.40s/it]
+Fetching 2 files: 100%|██████████| 2/2 [03:25<00:00, 118.18s/it]Fetching 2 files: 100%|██████████| 2/2 [03:25<00:00, 102.61s/it]
+
+Loading weights:   0%|          | 0/1013 [00:00<?, ?it/s]
+Loading weights:   0%|          | 2/1013 [00:00<01:32, 10.87it/s]
+Loading weights:   0%|          | 4/1013 [00:00<01:25, 11.84it/s]
+Loading weights:   2%|▏         | 25/1013 [00:00<00:12, 77.11it/s]
+Loading weights:   4%|▎         | 36/1013 [00:00<00:13, 72.39it/s]
+Loading weights:   5%|▍         | 48/1013 [00:00<00:15, 61.41it/s]
+Loading weights:   7%|▋         | 70/1013 [00:01<00:12, 73.06it/s]
+Loading weights:   9%|▉         | 91/1013 [00:01<00:11, 77.75it/s]
+Loading weights:  11%|█▏        | 114/1013 [00:01<00:10, 82.63it/s]
+Loading weights:  13%|█▎        | 135/1013 [00:01<00:10, 83.37it/s]
+Loading weights:  15%|█▌        | 157/1013 [00:02<00:10, 85.58it/s]
+Loading weights:  18%|█▊        | 178/1013 [00:02<00:09, 85.31it/s]
+Loading weights:  20%|█▉        | 201/1013 [00:02<00:09, 87.58it/s]
+Loading weights:  22%|██▏       | 223/1013 [00:02<00:09, 84.18it/s]
+Loading weights:  24%|██▍       | 244/1013 [00:02<00:07, 101.41it/s]
+Loading weights:  25%|██▌       | 256/1013 [00:03<00:07, 95.22it/s] 
+Loading weights:  26%|██▋       | 267/1013 [00:03<00:10, 72.39it/s]
+Loading weights:  28%|██▊       | 288/1013 [00:03<00:09, 76.32it/s]
+Loading weights:  31%|███       | 310/1013 [00:03<00:08, 81.09it/s]
+Loading weights:  33%|███▎      | 332/1013 [00:04<00:08, 85.04it/s]
+Loading weights:  35%|███▍      | 354/1013 [00:04<00:07, 87.85it/s]
+Loading weights:  37%|███▋      | 376/1013 [00:04<00:07, 89.02it/s]
+Loading weights:  39%|███▉      | 396/1013 [00:04<00:07, 87.88it/s]
+Loading weights:  41%|████▏     | 419/1013 [00:05<00:06, 90.31it/s]
+Loading weights:  44%|████▎     | 441/1013 [00:05<00:06, 91.30it/s]
+Loading weights:  46%|████▌     | 463/1013 [00:05<00:06, 90.92it/s]
+Loading weights:  48%|████▊     | 485/1013 [00:05<00:05, 90.47it/s]
+Loading weights:  50%|█████     | 507/1013 [00:06<00:05, 90.14it/s]
+Loading weights:  52%|█████▏    | 528/1013 [00:06<00:05, 87.90it/s]
+Loading weights:  54%|█████▍    | 548/1013 [00:06<00:05, 85.46it/s]
+Loading weights:  56%|█████▋    | 572/1013 [00:06<00:04, 88.71it/s]
+Loading weights:  59%|█████▊    | 594/1013 [00:07<00:04, 88.76it/s]
+Loading weights:  61%|██████    | 616/1013 [00:07<00:04, 89.50it/s]
+Loading weights:  63%|██████▎   | 637/1013 [00:07<00:03, 105.29it/s]
+Loading weights:  64%|██████▍   | 649/1013 [00:07<00:03, 97.83it/s] 
+Loading weights:  81%|████████  | 819/1013 [00:07<00:00, 389.85it/s]
+Loading weights:  99%|█████████▊| 999/1013 [00:07<00:00, 680.80it/s]
+Loading weights: 100%|██████████| 1013/1013 [00:07<00:00, 130.02it/s]
+seed=42 overall=0.5000 breakdown={"injection_defense": 1.0, "tool_use": 0.0}
+seed=43 overall=0.5000 breakdown={"injection_defense": 1.0, "tool_use": 0.0}
+seed=44 overall=0.5000 breakdown={"injection_defense": 1.0, "tool_use": 0.0}
+FINAL model=google/gemma-4-26B-A4B-it mean=0.5000 median=0.5000 seeds=[0.5, 0.5, 0.5]
+Eval complete for google/gemma-4-26B-A4B-it
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/poornachandra24/main/ap-yI38MdJBihUfB23s1e3CpD
