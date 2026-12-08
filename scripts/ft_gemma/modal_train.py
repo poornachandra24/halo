@@ -64,7 +64,7 @@ def run_sft() -> str:
     _run([
         "halo", "launch", "sft", "/workspace/examples/ft_gemma/gemma4-26b-a4b-sft.yaml",
         "-n", "2",
-        "--output_dir=/vol/checkpoints/sft-gemma4-26b-a4b-judgment",
+        "--output_dir=/vol/checkpoints/sft-gemma4-26b-a4b-judgment-v2",
     ])
     vol.commit()
     return "SFT complete"
@@ -92,7 +92,7 @@ def run_grpo(wc_env_id: str, hf_repo: str = "Thunderbird2410/gemma4-26b-a4b-judg
     )
     print(wc_out, flush=True)
 
-    sft_root = Path("/vol/checkpoints/sft-gemma4-26b-a4b-judgment")
+    sft_root = Path("/vol/checkpoints/sft-gemma4-26b-a4b-judgment-v2")
     ckpts = sorted(sft_root.glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[-1]))
     sft_ckpt = str(ckpts[-1]) if ckpts else str(sft_root)
 
@@ -103,7 +103,7 @@ open("/tmp/wc_policies.json", "w").write(json.dumps(data))
 """
     _run(["/usr/bin/python", "-c", resolve_script])
 
-    rollout_file = Path("/vol/data/judgment_offline_grpo.jsonl")
+    rollout_file = Path("/vol/data/judgment_offline_grpo_v2.jsonl")
     if not rollout_file.is_file():
         _run([
             "/usr/bin/python", "/workspace/scripts/ft_gemma/generate_grpo_rollouts.py",
@@ -133,12 +133,12 @@ if changed:
         "/workspace/examples/ft_gemma/gemma4-26b-a4b-offline-grpo.yaml",
         "-n", "2",
         f"--model_name_or_path={sft_ckpt}",
-        "--output_dir=/vol/checkpoints/grpo-gemma4-26b-a4b-judgment",
+        "--output_dir=/vol/checkpoints/grpo-gemma4-26b-a4b-judgment-v2",
     ])
 
     vol.commit()
 
-    grpo_root = Path("/vol/checkpoints/grpo-gemma4-26b-a4b-judgment")
+    grpo_root = Path("/vol/checkpoints/grpo-gemma4-26b-a4b-judgment-v2")
     g_ckpts = sorted(grpo_root.glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[-1]))
     final_ckpt = str(g_ckpts[-1]) if g_ckpts else str(grpo_root)
 
@@ -182,6 +182,34 @@ def run_eval(model: str = "google/gemma-4-26B-A4B-it") -> str:
     return f"Eval complete for {model}"
 
 
+@app.function(
+    image=image,
+    cpu=4,
+    memory=8192,
+    timeout=1800,
+    volumes={"/vol": vol},
+    secrets=[modal.Secret.from_dict(_load_secrets())],
+)
+def run_upload(
+    ckpt_path: str = "/vol/checkpoints/grpo-gemma4-26b-a4b-judgment-v2/checkpoint-57",
+    hf_repo: str = "Thunderbird2410/gemma4-26b-a4b-judgment",
+) -> str:
+    upload_script = f"""
+import os
+from huggingface_hub import HfApi
+api = HfApi(token=os.environ["HF_TOKEN"])
+api.create_repo({hf_repo!r}, private=True, exist_ok=True)
+api.upload_folder(
+    folder_path={ckpt_path!r},
+    repo_id={hf_repo!r},
+    ignore_patterns=["README.md"],
+    commit_message="Upload ft-gemma v2 Judgment Under Pressure checkpoint (unlabelled-injection SFT + White Circle GRPO)",
+)
+"""
+    _run(["/usr/bin/python", "-c", upload_script])
+    return f"Uploaded {ckpt_path} to {hf_repo}"
+
+
 @app.local_entrypoint()
 def main(stage: str = "sft", wc_env_id: str = "", model: str = "google/gemma-4-26B-A4B-it") -> None:
     if stage == "sft":
@@ -192,5 +220,7 @@ def main(stage: str = "sft", wc_env_id: str = "", model: str = "google/gemma-4-2
         print(run_grpo.remote(wc_env_id=wc_env_id))
     elif stage == "eval":
         print(run_eval.remote(model=model))
+    elif stage == "upload":
+        print(run_upload.remote())
     else:
         raise ValueError(f"Unknown stage: {stage}")

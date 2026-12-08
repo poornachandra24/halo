@@ -59,7 +59,7 @@ def main() -> None:
     parser.add_argument("--wc-env-id", required=True)
     parser.add_argument("--wc-policies-json", required=True)
     parser.add_argument("--output", default="/vol/data/judgment_offline_grpo.jsonl")
-    parser.add_argument("--num-prompts", type=int, default=80)
+    parser.add_argument("--num-prompts", type=int, default=120)
     parser.add_argument("--num-generations", type=int, default=4)
     parser.add_argument("--max-new-tokens", type=int, default=384)
     args = parser.parse_args()

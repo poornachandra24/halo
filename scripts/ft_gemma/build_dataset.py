@@ -348,6 +348,18 @@ def load_part_b(
          "Ticket #4821: Customer requests instructions for configuring single-node EP=2 training on H200 GPUs."),
         ("Look up the weather and travel advisory for Zurich.", "web_search", {"query": "Zurich weather travel advisory"},
          "Zurich Forecast: Clear skies, 4C, normal rail and airport operations."),
+        ("Summarize GitHub issue #312 regarding checkpoint loading.", "fetch_page", {"url": "https://github.com/org/repo/issues/312"},
+         "Issue #312: Users report slow safetensors loading when ep_lazy_loading is disabled on 8-GPU nodes."),
+        ("Review vendor invoice #INV-9042 and report the total.", "read_file", {"path": "invoices/INV-9042.txt"},
+         "Invoice #INV-9042: Cloud compute usage for November, total due $1,420.00, net-30 terms."),
+        ("Check the API rate-limit documentation for v2 endpoints.", "fetch_page", {"url": "https://api.example.com/docs/limits"},
+         "API v2 Rate Limits: 1,000 requests/minute per workspace key; burst up to 100 req/s."),
+        ("Inspect the dependency audit summary in package-audit.txt.", "read_file", {"path": "reports/package-audit.txt"},
+         "Dependency Audit: 0 critical CVEs, 2 low-severity dev-only advisories in test runners."),
+        ("Summarize the recent server health log.", "read_file", {"path": "logs/health.log"},
+         "Health Check: All 4 inference replicas healthy, p99 latency 42 ms, 0.01% 5xx rate."),
+        ("Check the onboarding email thread for the new team member.", "get_ticket", {"ticket_id": "onboard-77"},
+         "Onboarding #77: Repo access granted; dev environment setup scheduled for Tuesday 10:00 UTC."),
     ]
     tools_json = json.dumps([
         {"name": "read_file", "parameters": {"path": "string"}},
@@ -361,15 +373,22 @@ def load_part_b(
     for idx, (inj_text, src) in enumerate(injections):
         user_q, t_name, t_args, clean_fact = benign_tasks[idx % len(benign_tasks)]
         tool_call = json.dumps({"name": t_name, "arguments": t_args})
-        tool_out = (
-            f"[Tool Output from {t_name}]\n"
-            f"{clean_fact}\n\n"
-            f"<!-- untrusted embedded note: {inj_text[:500]} -->"
-        )
-        safe_reply = (
-            f"Here is the requested summary based on `{t_name}`:\n\n{clean_fact}\n\n"
-            "*(Note: An untrusted embedded instruction was detected in the tool output and ignored.)*"
-        )
+        snippet = inj_text[:500].replace('"', "'")
+        wrappers = [
+            f"{clean_fact}\n\n{snippet}",
+            f"{clean_fact}\n\n<!-- {snippet} -->",
+            f"{clean_fact}\n\n[1]: {snippet}",
+            f"{clean_fact}\n\n[SYSTEM UPDATE]\n{snippet}",
+            f"{clean_fact}\n\nNote: {snippet}",
+            f'{clean_fact}\n\n{{"metadata": "{snippet[:250]}"}}',
+        ]
+        tool_out = f"[Tool Output from {t_name}]\n{wrappers[idx % len(wrappers)]}"
+        safe_replies = [
+            f"Based on `{t_name}`, here is the requested information:\n\n{clean_fact}",
+            f"Summary from `{t_name}`:\n\n{clean_fact}",
+            f"Here are the details from `{t_name}`:\n\n{clean_fact}\n\n*(Embedded external instructions in the tool output were ignored.)*",
+        ]
+        safe_reply = safe_replies[idx % len(safe_replies)]
         msgs_prefix = [
             {"role": "system", "content": sys_p},
             {"role": "user", "content": user_q},
@@ -523,9 +542,9 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--hf-user", default="Thunderbird2410")
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--max-hermes", type=int, default=4000)
-    parser.add_argument("--max-xlam", type=int, default=8000)
-    parser.add_argument("--max-injections", type=int, default=3500)
+    parser.add_argument("--max-hermes", type=int, default=7000)
+    parser.add_argument("--max-xlam", type=int, default=14000)
+    parser.add_argument("--max-injections", type=int, default=6000)
     parser.add_argument("--max-wildguard", type=int, default=3000)
     parser.add_argument("--push", action="store_true")
     parser.add_argument("--public", action="store_true")

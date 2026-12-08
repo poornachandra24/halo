@@ -21,7 +21,7 @@ max_length: 4096
 
 per_device_train_batch_size: 2
 gradient_accumulation_steps: 4
-max_steps: 150
+max_steps: 200
 learning_rate: 1.0e-05
 optim: adamw_torch_fused
 lr_scheduler_type: cosine
@@ -32,9 +32,9 @@ seed: 42
 data_seed: 42
 
 save_strategy: steps
-save_steps: 150
+save_steps: 200
 eval_strategy: "no"
-output_dir: /tmp/checkpoints/sft-gemma4-26b-a4b-judgment
+output_dir: /tmp/checkpoints/sft-gemma4-26b-a4b-judgment-v2
 logging_steps: 1
 logging_first_step: true
 report_to: none

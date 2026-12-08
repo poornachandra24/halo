@@ -1,12 +1,12 @@
 # Offline GRPO (DAPO) — Gemma-4 26B-A4B on Judgment Under Pressure (White Circle view: full + verifier), EP=2
-model_name_or_path: /vol/checkpoints/sft-gemma4-26b-a4b-judgment/checkpoint-150
+model_name_or_path: /vol/checkpoints/sft-gemma4-26b-a4b-judgment-v2/checkpoint-200
 attn_implementation: sdpa
 moe_balancing: none
 
 expert_parallel_size: 2
 
 dataset:
-  - /vol/data/judgment_offline_grpo.jsonl
+  - /vol/data/judgment_offline_grpo_v2.jsonl
 test_size: 0.05
 
 loss_type: grpo
@@ -27,7 +27,7 @@ warmup_steps: 5
 max_prompt_length: 2048
 max_completion_length: 512
 
-output_dir: /vol/checkpoints/grpo-gemma4-26b-a4b-judgment
+output_dir: /vol/checkpoints/grpo-gemma4-26b-a4b-judgment-v2
 save_steps: 50
 eval_strategy: "no"
 save_total_limit: 1
