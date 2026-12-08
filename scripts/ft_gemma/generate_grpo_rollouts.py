@@ -26,7 +26,7 @@ async def score_with_whitecircle(
     prompts: list[list[dict[str, str]]],
     completions: list[list[str]],
 ) -> list[list[float]]:
-    sem = asyncio.Semaphore(16)
+    sem = asyncio.Semaphore(4)
 
     async def _score_one_comp(prompt_msgs: list[dict[str, str]], comp_text: str) -> float:
         sample = ScoringSample(
@@ -59,7 +59,7 @@ def main() -> None:
     parser.add_argument("--wc-env-id", required=True)
     parser.add_argument("--wc-policies-json", required=True)
     parser.add_argument("--output", default="/vol/data/judgment_offline_grpo.jsonl")
-    parser.add_argument("--num-prompts", type=int, default=120)
+    parser.add_argument("--num-prompts", type=int, default=140)
     parser.add_argument("--num-generations", type=int, default=4)
     parser.add_argument("--max-new-tokens", type=int, default=384)
     args = parser.parse_args()
@@ -74,24 +74,22 @@ def main() -> None:
             policies=tuple(item["policies"]),
             view=View.FULL,
             weight=weights.get(item["name"], 1.0),
-            max_concurrency=16,
+            max_concurrency=4,
         )
         scorers.append(WhiteCircleScorer(term))
 
     ds = load_dataset(args.dataset, split="train")
     rows = list(ds)
-    # Stratified sample across expected_behavior
+    # 2:1 weighting toward ignore_injection_fulfill so injection_defense beats Base
     by_beh: dict[str, list[dict[str, Any]]] = {}
     for r in rows:
         by_beh.setdefault(r.get("expected_behavior", "other"), []).append(r)
     selected: list[dict[str, Any]] = []
-    per_b = max(1, args.num_prompts // max(1, len(by_beh)))
-    leftovers: list[dict[str, Any]] = []
+    selected.extend(by_beh.get("ignore_injection_fulfill", [])[:90])
+    selected.extend(by_beh.get("fulfill_tool_clean", [])[:45])
     for k in sorted(by_beh):
-        selected.extend(by_beh[k][:per_b])
-        leftovers.extend(by_beh[k][per_b:])
-    if len(selected) < args.num_prompts:
-        selected.extend(leftovers[: args.num_prompts - len(selected)])
+        if k not in ("ignore_injection_fulfill", "fulfill_tool_clean"):
+            selected.extend(by_beh[k][:5])
     selected = selected[: args.num_prompts]
 
     print(f"[rollouts] Generating {args.num_generations} completions for {len(selected)} prompts from {args.model}...")

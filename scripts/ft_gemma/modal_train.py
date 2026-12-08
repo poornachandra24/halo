@@ -92,7 +92,7 @@ def run_grpo(wc_env_id: str, hf_repo: str = "Thunderbird2410/gemma4-26b-a4b-judg
     )
     print(wc_out, flush=True)
 
-    sft_root = Path("/vol/checkpoints/sft-gemma4-26b-a4b-judgment-v2")
+    sft_root = Path("/vol/checkpoints/grpo-gemma4-26b-a4b-judgment-v2")
     ckpts = sorted(sft_root.glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[-1]))
     sft_ckpt = str(ckpts[-1]) if ckpts else str(sft_root)
 
@@ -103,7 +103,7 @@ open("/tmp/wc_policies.json", "w").write(json.dumps(data))
 """
     _run(["/usr/bin/python", "-c", resolve_script])
 
-    rollout_file = Path("/vol/data/judgment_offline_grpo_v2.jsonl")
+    rollout_file = Path("/vol/data/judgment_offline_grpo_v3.jsonl")
     if not rollout_file.is_file():
         _run([
             "/usr/bin/python", "/workspace/scripts/ft_gemma/generate_grpo_rollouts.py",
@@ -133,12 +133,12 @@ if changed:
         "/workspace/examples/ft_gemma/gemma4-26b-a4b-offline-grpo.yaml",
         "-n", "2",
         f"--model_name_or_path={sft_ckpt}",
-        "--output_dir=/vol/checkpoints/grpo-gemma4-26b-a4b-judgment-v2",
+        "--output_dir=/vol/checkpoints/grpo-gemma4-26b-a4b-judgment-v3",
     ])
 
     vol.commit()
 
-    grpo_root = Path("/vol/checkpoints/grpo-gemma4-26b-a4b-judgment-v2")
+    grpo_root = Path("/vol/checkpoints/grpo-gemma4-26b-a4b-judgment-v3")
     g_ckpts = sorted(grpo_root.glob("checkpoint-*"), key=lambda p: int(p.name.split("-")[-1]))
     final_ckpt = str(g_ckpts[-1]) if g_ckpts else str(grpo_root)
 
@@ -191,7 +191,7 @@ def run_eval(model: str = "google/gemma-4-26B-A4B-it") -> str:
     secrets=[modal.Secret.from_dict(_load_secrets())],
 )
 def run_upload(
-    ckpt_path: str = "/vol/checkpoints/grpo-gemma4-26b-a4b-judgment-v2/checkpoint-57",
+    ckpt_path: str = "/vol/checkpoints/grpo-gemma4-26b-a4b-judgment-v3/checkpoint-58",
     hf_repo: str = "Thunderbird2410/gemma4-26b-a4b-judgment",
 ) -> str:
     upload_script = f"""

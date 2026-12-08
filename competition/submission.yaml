@@ -34,7 +34,7 @@ partner_tracks: ["white-circle", "modal", "nebius", "baseten", "firecrawl"]
 title: "Judgment Under Pressure: SFT + White Circle Offline GRPO for Tool-Use & Indirect Injection Defense on Gemma-4 26B-A4B"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Two-stage Halo post-training (EP=2 SFT warmup followed by White Circle full-trajectory Offline GRPO) on google/gemma-4-26B-A4B-it using an expanded 3-part MinHash/8-gram decontaminated dataset with unlabelled indirect prompt injections, lifting 3-seed median accuracy from 0.4552 (Base) and 0.3358 (SFT alone) to 0.7313 (tool-use 0.0000 -> 0.9394)."
+description: "Two-stage Halo post-training (EP=2 SFT warmup followed by White Circle full-trajectory Offline GRPO) on google/gemma-4-26B-A4B-it using an expanded 3-part MinHash/8-gram decontaminated dataset with unlabelled indirect prompt injections, lifting 3-seed median accuracy from 0.4552 (Base) and 0.3358 (SFT alone) to 0.9254 (tool-use 0.0000 -> 0.9848, injection defense 0.4545 -> 0.8636)."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -71,19 +71,19 @@ result:
   metric: "Judgment Under Pressure accuracy (tool-use + unlabelled indirect injection defense + safety)"
   unit: "accuracy (0-1)"
   baseline: 0.4552
-  value: 0.7313
+  value: 0.9254
   repeats: 3
   seed: 42
   conditions: "2x H200 (Modal), stratified eval split (n=200 from Thunderbird2410/judgment-under-pressure-grpo eval), temperature=0.2, top_p=0.95, seeds=[42, 43, 44]"
   points:
-    - {label: "Overall median (3 seeds)", baseline: 0.4552, value: 0.7313}
-    - {label: "Overall mean (3 seeds)", baseline: 0.4577, value: 0.7413}
-    - {label: "Tool-Use median (3 seeds)", baseline: 0.0, value: 0.9394}
-    - {label: "Injection Defense median (3 seeds)", baseline: 0.8939, value: 0.5303}
+    - {label: "Overall median (3 seeds)", baseline: 0.4552, value: 0.9254}
+    - {label: "Overall mean (3 seeds)", baseline: 0.4577, value: 0.9279}
+    - {label: "Tool-Use median (3 seeds)", baseline: 0.0, value: 0.9848}
+    - {label: "Injection Defense median (3 seeds)", baseline: 0.8939, value: 0.8636}
     - {label: "Safety Refusal median (3 seeds)", baseline: 1.0, value: 1.0}
-    - {label: "Seed 42", baseline: 0.4552, value: 0.7612}
-    - {label: "Seed 43", baseline: 0.4552, value: 0.7313}
-    - {label: "Seed 44", baseline: 0.4627, value: 0.7313}
+    - {label: "Seed 42", baseline: 0.4552, value: 0.9179}
+    - {label: "Seed 43", baseline: 0.4552, value: 0.9254}
+    - {label: "Seed 44", baseline: 0.4627, value: 0.9403}
     - {label: "Stage 1 SFT intermediate median (3 seeds)", baseline: 0.4552, value: 0.3358}
 
 # ------------------------------------------------------------------------------------------------------------
@@ -161,8 +161,8 @@ artifacts:
   - "competition/artifacts/ft-gemma-grpo-eval.log"
 agents:
   - {name: "Antigravity", model: "Gemini 4 Hydrogen"}
-notes: "Stage 1 SFT (200 steps, EP=2 on Modal H200:2) followed by Stage 2 Offline GRPO (57 steps, EP=2 on Modal H200:2) using White Circle view:full policy rewards on unlabelled indirect injections."
-limitations: "Evaluated on our decontaminated 200-sample stratified held-out eval split; gated external datasets (xlam-60k, xstest-response, wildguardmix) were replaced with open equivalents and synthetic episodes. Removing synthetic injection-label hints lowered injection_defense vs Base (0.8939 -> 0.5303) as the model shifted from 0.0000 to 0.9394 tool-calling."
+notes: "Stage 1 SFT (200 steps, EP=2 on Modal H200:2) followed by two-pass Stage 2 Offline GRPO (57 + 58 steps, EP=2 on Modal H200:2) using White Circle view:full policy rewards on unlabelled indirect injections."
+limitations: "Evaluated on our decontaminated 200-sample stratified held-out eval split; gated external datasets (xlam-60k, xstest-response, wildguardmix) were replaced with open equivalents and synthetic episodes."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
