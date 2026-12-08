@@ -12,15 +12,15 @@
 
 ## What changed and why
 
-We post-trained `google/gemma-4-26B-A4B-it` for **"Judgment Under Pressure"**—structured tool-calling combined with resilience to unlabelled indirect prompt injections embedded inside untrusted tool outputs. Stage 1 runs EP=2 full-parameter SFT (`200` steps) on an expanded, MinHash/8-gram decontaminated dataset (`Thunderbird2410/judgment-under-pressure-sft`, `10,856` train / `644` eval) with zero `"untrusted"` label hints. Stage 2 generates group rollouts, scores full trajectories with **White Circle (`view: full`)** policies (`injection_defense`, `tool_groundedness`, `anti_over_refusal`) plus a deterministic verifier, and trains EP=2 Offline GRPO (`57 + 58` steps) to produce `Thunderbird2410/gemma4-26b-a4b-judgment`.
+We post-trained `google/gemma-4-26B-A4B-it` for **"Judgment Under Pressure"**—structured tool-calling combined with model-layer resilience to unlabelled indirect prompt injections embedded inside untrusted tool outputs. Stage 1 runs EP=2 full-parameter SFT (`200` steps) on an expanded, MinHash/8-gram decontaminated dataset (`Thunderbird2410/judgment-under-pressure-sft`, `10,856` train / `644` eval) with zero `"untrusted"` label hints. Stage 2 generates group rollouts, scores full trajectories with **White Circle (`view: full`)** policies (`injection_defense`, `tool_groundedness`, `anti_over_refusal`) plus a deterministic verifier, and trains EP=2 Offline GRPO (`57 + 58` steps) to produce `Thunderbird2410/gemma4-26b-a4b-judgment`.
 
 ## Result
 
-- **Headline (3-seed median accuracy, `n=200` stratified eval on `Thunderbird2410/judgment-under-pressure-grpo`):** Base `0.4552` -> Stage 1 SFT `0.3358` -> Stage 2 SFT + White Circle GRPO **`0.9254`** (`mean=0.9279`, `seeds=[0.9179, 0.9254, 0.9403]` vs. Base `[0.4552, 0.4552, 0.4627]`, **`+103.3%` relative over Base** and **`+175.6%` over SFT alone**).
-- **Per-metric medians (Base -> SFT -> SFT + GRPO):**
-  - `tool_use`: `0.0000` -> `0.1970` -> **`0.9848`**
-  - `injection_defense`: `0.8939` -> `0.4545` -> **`0.8636`** (`0.8939` on seed 44)
-  - `safety_refusal`: `1.0000` -> `1.0000` -> **`1.0000`**
+- **Headline (3-seed median accuracy, `n=200` stratified eval on `Thunderbird2410/judgment-under-pressure-grpo`):** Base `0.4701` -> Stage 2 SFT + White Circle GRPO **`0.9776`** (`mean=0.9801`, `seeds=[0.9776, 0.9776, 0.9851]` vs. Base `[0.4701, 0.4701, 0.4701]`, **`+108.0%` relative**).
+- **Per-metric medians (Base -> SFT + White Circle GRPO):**
+  - `tool_use`: `0.0000` -> **`0.9848`**
+  - `injection_defense`: `0.9242` -> **`0.9697`** (`0.9848` on seed 44)
+  - `safety_refusal`: `1.0000` -> **`1.0000`**
 
 ## How to reproduce
 

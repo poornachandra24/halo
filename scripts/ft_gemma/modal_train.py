@@ -164,7 +164,7 @@ api.upload_folder(
     volumes={"/vol": vol},
     secrets=[modal.Secret.from_dict(_load_secrets())],
 )
-def run_eval(model: str = "google/gemma-4-26B-A4B-it") -> str:
+def run_eval(model: str = "google/gemma-4-26B-A4B-it", seeds: str = "42 43 44", print_failures: int = 0) -> str:
     import shutil
 
     halo_bin = shutil.which("halo")
@@ -173,12 +173,15 @@ def run_eval(model: str = "google/gemma-4-26B-A4B-it") -> str:
         first_line = Path(halo_bin).read_text().splitlines()[0]
         if first_line.startswith("#!"):
             py_bin = first_line[2:].strip().split()[0]
-    _run([
+    cmd = [
         py_bin, "/workspace/scripts/ft_gemma/eval_judgment.py",
         "--model", model,
-        "--seeds", "42", "43", "44",
+        "--seeds", *seeds.split(),
         "--tp", "2",
-    ])
+    ]
+    if print_failures:
+        cmd.extend(["--print-failures", str(print_failures)])
+    _run(cmd)
     return f"Eval complete for {model}"
 
 
@@ -211,7 +214,13 @@ api.upload_folder(
 
 
 @app.local_entrypoint()
-def main(stage: str = "sft", wc_env_id: str = "", model: str = "google/gemma-4-26B-A4B-it") -> None:
+def main(
+    stage: str = "sft",
+    wc_env_id: str = "",
+    model: str = "google/gemma-4-26B-A4B-it",
+    seeds: str = "42 43 44",
+    print_failures: int = 0,
+) -> None:
     if stage == "sft":
         print(run_sft.remote())
     elif stage == "grpo":
@@ -219,7 +228,7 @@ def main(stage: str = "sft", wc_env_id: str = "", model: str = "google/gemma-4-2
             raise ValueError("--wc-env-id is required for stage=grpo")
         print(run_grpo.remote(wc_env_id=wc_env_id))
     elif stage == "eval":
-        print(run_eval.remote(model=model))
+        print(run_eval.remote(model=model, seeds=seeds, print_failures=print_failures))
     elif stage == "upload":
         print(run_upload.remote())
     else:

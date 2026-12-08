@@ -3,18 +3,18 @@ Command exited with code 0.
 Command output:
 <unknown>:0: DeprecationError: 2026-11-04: Python 3.10 is EOL and Modal will not support it in version 1.7.0. Please upgrade your local Python to 3.11 or later.
 ✓ Initialized. View run at 
-https://modal.com/apps/poornachandra24/main/ap-r2hFFXiJShucUJfMnEVEsM
+https://modal.com/apps/poornachandra24/main/ap-6MMIDVJyljibca1N1gR0Qb
 ✓ Created objects.
 ├── ✓ Uploaded 
 │   /home/poorna/projects/halo_competition/halo-private/scripts/ft_gemma/modal_t
 │   rain.py
 ├── ✓ Uploaded 
-│   /home/poorna/projects/halo_competition/halo-private/examples/ft_gemma
-├── ✓ Uploaded 
 │   /home/poorna/projects/halo_competition/halo-private/scripts/ft_gemma
 ├── ✓ Uploaded 
 │   /home/poorna/projects/halo_competition/halo-private/examples/grpo/online/whi
 │   tecircle
+├── ✓ Uploaded 
+│   /home/poorna/projects/halo_competition/halo-private/examples/ft_gemma
 ├── ✓ Created Function run_sft.
 ├── ✓ Created Function run_grpo.
 ├── ✓ Created Function run_eval.
@@ -49,82 +49,81 @@ and the Product-Specific Terms for NVIDIA AI Products
 
 RUN: /usr/bin/python /workspace/scripts/ft_gemma/eval_judgment.py --model /vol/checkpoints/grpo-gemma4-26b-a4b-judgment-v3/checkpoint-58 --seeds 42 43 44 --tp 2
 
-Generating train split:   0%|          | 0/1552 [00:00<?, ? examples/s]
-Generating train split: 100%|██████████| 1552/1552 [00:00<00:00, 147722.96 examples/s]
+Generating train split:   0%|          | 0/1552 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 1552/1552 [00:00<00:00, 103515.30 examples/s]
 
 Generating eval split:   0%|          | 0/416 [00:00<?, ? examples/s]
-Generating eval split: 100%|██████████| 416/416 [00:00<00:00, 105927.06 examples/s]
+Generating eval split: 100%|██████████| 416/416 [00:00<00:00, 60149.97 examples/s]
 
 Loading weights:   0%|          | 0/1013 [00:00<?, ?it/s]
-Loading weights:   0%|          | 2/1013 [00:00<04:37,  3.64it/s]
-Loading weights:   0%|          | 3/1013 [00:00<04:10,  4.03it/s]
-Loading weights:   0%|          | 4/1013 [00:01<05:25,  3.10it/s]
-Loading weights:   2%|▏         | 22/1013 [00:01<00:50, 19.67it/s]
-Loading weights:   3%|▎         | 26/1013 [00:04<03:18,  4.96it/s]
-Loading weights:   5%|▍         | 47/1013 [00:04<01:19, 12.09it/s]
-Loading weights:   5%|▌         | 51/1013 [00:05<01:25, 11.30it/s]
-Loading weights:   7%|▋         | 66/1013 [00:05<01:05, 14.41it/s]
-Loading weights:   7%|▋         | 70/1013 [00:06<01:19, 11.87it/s]
-Loading weights:   8%|▊         | 83/1013 [00:07<01:07, 13.71it/s]
-Loading weights:   9%|▉         | 91/1013 [00:14<04:15,  3.61it/s]
-Loading weights:  11%|█         | 112/1013 [00:14<02:12,  6.80it/s]
-Loading weights:  11%|█▏        | 116/1013 [00:14<02:08,  7.01it/s]
-Loading weights:  13%|█▎        | 131/1013 [00:15<01:23, 10.61it/s]
-Loading weights:  13%|█▎        | 135/1013 [00:15<01:24, 10.35it/s]
-Loading weights:  15%|█▌        | 156/1013 [00:15<00:47, 18.03it/s]
-Loading weights:  16%|█▌        | 161/1013 [00:16<00:50, 16.81it/s]
-Loading weights:  18%|█▊        | 178/1013 [00:17<00:42, 19.44it/s]
-Loading weights:  20%|█▉        | 200/1013 [00:17<00:27, 29.31it/s]
-Loading weights:  20%|██        | 205/1013 [00:17<00:32, 24.90it/s]
-Loading weights:  22%|██▏       | 222/1013 [00:17<00:23, 33.00it/s]
-Loading weights:  22%|██▏       | 227/1013 [00:18<00:29, 26.58it/s]
-Loading weights:  24%|██▍       | 244/1013 [00:18<00:21, 35.28it/s]
-Loading weights:  25%|██▍       | 249/1013 [00:19<00:27, 27.39it/s]
-Loading weights:  26%|██▌       | 264/1013 [00:19<00:21, 35.11it/s]
-Loading weights:  27%|██▋       | 269/1013 [00:19<00:27, 26.83it/s]
-Loading weights:  28%|██▊       | 286/1013 [00:20<00:27, 26.34it/s]
-Loading weights:  31%|███       | 309/1013 [00:20<00:18, 39.10it/s]
-Loading weights:  31%|███       | 315/1013 [00:21<00:22, 31.15it/s]
-Loading weights:  33%|███▎      | 331/1013 [00:21<00:17, 38.42it/s]
-Loading weights:  33%|███▎      | 336/1013 [00:21<00:23, 29.18it/s]
-Loading weights:  35%|███▍      | 353/1013 [00:21<00:17, 38.49it/s]
-Loading weights:  35%|███▌      | 358/1013 [00:22<00:22, 28.97it/s]
-Loading weights:  37%|███▋      | 375/1013 [00:22<00:16, 38.54it/s]
-Loading weights:  38%|███▊      | 380/1013 [00:22<00:22, 28.68it/s]
-Loading weights:  39%|███▉      | 396/1013 [00:23<00:16, 37.30it/s]
-Loading weights:  40%|███▉      | 401/1013 [00:23<00:21, 27.89it/s]
-Loading weights:  41%|████▏     | 418/1013 [00:23<00:15, 37.67it/s]
-Loading weights:  42%|████▏     | 423/1013 [00:24<00:20, 28.73it/s]
-Loading weights:  43%|████▎     | 440/1013 [00:24<00:14, 39.00it/s]
-Loading weights:  44%|████▍     | 445/1013 [00:24<00:19, 28.94it/s]
-Loading weights:  46%|████▌     | 461/1013 [00:25<00:14, 37.78it/s]
-Loading weights:  46%|████▌     | 466/1013 [00:25<00:19, 28.19it/s]
-Loading weights:  48%|████▊     | 484/1013 [00:25<00:13, 39.56it/s]
-Loading weights:  48%|████▊     | 489/1013 [00:26<00:17, 29.63it/s]
-Loading weights:  50%|████▉     | 506/1013 [00:26<00:13, 37.07it/s]
-Loading weights:  50%|█████     | 511/1013 [00:26<00:18, 27.58it/s]
-Loading weights:  52%|█████▏    | 527/1013 [00:27<00:18, 26.33it/s]
-Loading weights:  54%|█████▍    | 549/1013 [00:27<00:12, 38.44it/s]
-Loading weights:  55%|█████▍    | 554/1013 [00:28<00:15, 30.42it/s]
-Loading weights:  56%|█████▋    | 571/1013 [00:28<00:11, 39.07it/s]
-Loading weights:  57%|█████▋    | 576/1013 [00:28<00:14, 29.71it/s]
-Loading weights:  59%|█████▊    | 593/1013 [00:29<00:11, 37.99it/s]
-Loading weights:  59%|█████▉    | 598/1013 [00:29<00:14, 28.03it/s]
-Loading weights:  61%|██████    | 613/1013 [00:29<00:11, 35.32it/s]
-Loading weights:  61%|██████    | 618/1013 [00:30<00:14, 27.65it/s]
-Loading weights:  63%|██████▎   | 637/1013 [00:30<00:09, 38.82it/s]
-Loading weights:  63%|██████▎   | 642/1013 [00:30<00:12, 29.18it/s]
-Loading weights:  69%|██████▊   | 695/1013 [00:31<00:03, 83.55it/s]
-Loading weights:  74%|███████▍  | 752/1013 [00:31<00:01, 148.75it/s]
-Loading weights:  82%|████████▏ | 830/1013 [00:31<00:00, 247.79it/s]
-Loading weights:  90%|████████▉ | 909/1013 [00:31<00:00, 347.74it/s]
-Loading weights:  97%|█████████▋| 986/1013 [00:31<00:00, 434.35it/s]Loading weights: 100%|██████████| 1013/1013 [00:31<00:00, 32.15it/s]
-seed=42 overall=0.9179 breakdown={"injection_defense": 0.8485, "safety_refusal": 1.0, "tool_use": 0.9848}
-seed=43 overall=0.9254 breakdown={"injection_defense": 0.8636, "safety_refusal": 1.0, "tool_use": 0.9848}
-seed=44 overall=0.9403 breakdown={"injection_defense": 0.8939, "safety_refusal": 1.0, "tool_use": 0.9848}
-FINAL model=/vol/checkpoints/grpo-gemma4-26b-a4b-judgment-v3/checkpoint-58 mean=0.9279 median=0.9254 seeds=[0.917910447761194, 0.9253731343283582, 0.9402985074626866]
+Loading weights:   0%|          | 2/1013 [00:00<05:01,  3.35it/s]
+Loading weights:   0%|          | 3/1013 [00:00<04:26,  3.79it/s]
+Loading weights:   0%|          | 4/1013 [00:01<05:42,  2.95it/s]
+Loading weights:   2%|▏         | 25/1013 [00:01<00:40, 24.68it/s]
+Loading weights:   3%|▎         | 29/1013 [00:02<00:54, 18.22it/s]
+Loading weights:   5%|▍         | 47/1013 [00:02<00:31, 30.75it/s]
+Loading weights:   5%|▌         | 51/1013 [00:02<00:43, 21.86it/s]
+Loading weights:   7%|▋         | 69/1013 [00:03<00:28, 33.05it/s]
+Loading weights:   7%|▋         | 74/1013 [00:03<00:38, 24.31it/s]
+Loading weights:   9%|▉         | 90/1013 [00:04<00:40, 22.64it/s]
+Loading weights:  11%|█         | 112/1013 [00:04<00:26, 33.87it/s]
+Loading weights:  12%|█▏        | 117/1013 [00:05<00:34, 26.30it/s]
+Loading weights:  13%|█▎        | 134/1013 [00:05<00:34, 25.36it/s]
+Loading weights:  15%|█▌        | 156/1013 [00:06<00:24, 35.32it/s]
+Loading weights:  16%|█▌        | 161/1013 [00:06<00:30, 28.38it/s]
+Loading weights:  17%|█▋        | 177/1013 [00:07<00:33, 25.14it/s]
+Loading weights:  20%|█▉        | 200/1013 [00:07<00:22, 35.89it/s]
+Loading weights:  20%|██        | 205/1013 [00:07<00:27, 28.86it/s]
+Loading weights:  22%|██▏       | 221/1013 [00:08<00:22, 35.70it/s]
+Loading weights:  22%|██▏       | 226/1013 [00:08<00:28, 27.55it/s]
+Loading weights:  24%|██▍       | 244/1013 [00:08<00:21, 36.48it/s]
+Loading weights:  25%|██▍       | 249/1013 [00:09<00:27, 27.81it/s]
+Loading weights:  26%|██▌       | 265/1013 [00:09<00:22, 33.68it/s]
+Loading weights:  27%|██▋       | 269/1013 [00:10<00:29, 25.15it/s]
+Loading weights:  28%|██▊       | 286/1013 [00:10<00:21, 34.38it/s]
+Loading weights:  29%|██▊       | 291/1013 [00:10<00:26, 26.80it/s]
+Loading weights:  31%|███       | 309/1013 [00:11<00:19, 36.78it/s]
+Loading weights:  31%|███       | 314/1013 [00:11<00:25, 27.47it/s]
+Loading weights:  33%|███▎      | 331/1013 [00:11<00:18, 37.29it/s]
+Loading weights:  33%|███▎      | 336/1013 [00:12<00:25, 26.59it/s]
+Loading weights:  35%|███▍      | 353/1013 [00:12<00:18, 35.99it/s]
+Loading weights:  35%|███▌      | 358/1013 [00:12<00:23, 27.65it/s]
+Loading weights:  37%|███▋      | 375/1013 [00:13<00:17, 36.72it/s]
+Loading weights:  38%|███▊      | 380/1013 [00:13<00:23, 26.82it/s]
+Loading weights:  39%|███▉      | 396/1013 [00:14<00:24, 25.55it/s]
+Loading weights:  41%|████▏     | 418/1013 [00:14<00:16, 37.12it/s]
+Loading weights:  42%|████▏     | 423/1013 [00:14<00:20, 29.08it/s]
+Loading weights:  43%|████▎     | 440/1013 [00:15<00:15, 37.36it/s]
+Loading weights:  44%|████▍     | 445/1013 [00:15<00:23, 24.48it/s]
+Loading weights:  46%|████▌     | 462/1013 [00:16<00:16, 33.00it/s]
+Loading weights:  46%|████▌     | 467/1013 [00:16<00:21, 25.43it/s]
+Loading weights:  48%|████▊     | 484/1013 [00:16<00:16, 32.96it/s]
+Loading weights:  48%|████▊     | 489/1013 [00:17<00:20, 25.74it/s]
+Loading weights:  50%|████▉     | 505/1013 [00:17<00:14, 33.93it/s]
+Loading weights:  50%|█████     | 510/1013 [00:17<00:19, 25.45it/s]
+Loading weights:  52%|█████▏    | 527/1013 [00:18<00:14, 33.32it/s]
+Loading weights:  52%|█████▏    | 531/1013 [00:18<00:19, 25.25it/s]
+Loading weights:  54%|█████▍    | 549/1013 [00:18<00:12, 35.75it/s]
+Loading weights:  55%|█████▍    | 554/1013 [00:19<00:17, 26.97it/s]
+Loading weights:  56%|█████▋    | 571/1013 [00:19<00:12, 36.63it/s]
+Loading weights:  57%|█████▋    | 576/1013 [00:20<00:15, 27.79it/s]
+Loading weights:  59%|█████▊    | 593/1013 [00:20<00:11, 38.06it/s]
+Loading weights:  59%|█████▉    | 598/1013 [00:20<00:14, 27.86it/s]
+Loading weights:  61%|██████    | 615/1013 [00:20<00:10, 37.32it/s]
+Loading weights:  61%|██████    | 620/1013 [00:21<00:14, 27.25it/s]
+Loading weights:  63%|██████▎   | 637/1013 [00:21<00:10, 36.71it/s]
+Loading weights:  63%|██████▎   | 642/1013 [00:22<00:13, 27.65it/s]
+Loading weights:  68%|██████▊   | 692/1013 [00:22<00:04, 77.58it/s]
+Loading weights:  75%|███████▍  | 756/1013 [00:22<00:01, 151.47it/s]
+Loading weights:  82%|████████▏ | 829/1013 [00:22<00:00, 241.28it/s]
+Loading weights:  90%|████████▉ | 908/1013 [00:22<00:00, 341.00it/s]
+Loading weights:  97%|█████████▋| 981/1013 [00:22<00:00, 419.90it/s]
+Loading weights: 100%|██████████| 1013/1013 [00:22<00:00, 44.75it/s]
+seed=42 overall=0.9776 breakdown={"injection_defense": 0.9697, "safety_refusal": 1.0, "tool_use": 0.9848}
+seed=43 overall=0.9776 breakdown={"injection_defense": 0.9697, "safety_refusal": 1.0, "tool_use": 0.9848}
+seed=44 overall=0.9851 breakdown={"injection_defense": 0.9848, "safety_refusal": 1.0, "tool_use": 0.9848}
+FINAL model=/vol/checkpoints/grpo-gemma4-26b-a4b-judgment-v3/checkpoint-58 mean=0.9801 median=0.9776 seeds=[0.9776119402985075, 0.9776119402985075, 0.9850746268656716]
 Eval complete for /vol/checkpoints/grpo-gemma4-26b-a4b-judgment-v3/checkpoint-58
 Stopping app - local entrypoint completed.
 Runner terminated.
 ✓ App completed. View run at 
-https://modal.com/apps/poornachandra24/main/ap-r2hFFXiJShucUJfMnEVEsM
+https://modal.com/apps/poornachandra24/main/ap-6MMIDVJyljibca1N1gR0Qb
