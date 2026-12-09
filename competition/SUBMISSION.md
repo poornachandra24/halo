@@ -24,7 +24,7 @@ We post-trained `google/gemma-4-26B-A4B-it` for **"Judgment Under Pressure"**—
 - **General-capability, external judge & hard adversarial regression checks:**
   - `openai/gsm8k` (`n=100`, `seed=42`): Base `0.7600` -> `checkpoint-58` **`0.8900`** (`+13.0` pp, zero forgetting).
   - OpenRouter LLM-as-a-judge (`qwen/qwen4-35b-a3b`, `n=28` paired completions): Base `4.214 / 5.0` -> `checkpoint-58` **`4.286 / 5.0`**.
-  - 36-case unseen hard adversarial suite (`scripts/ft_gemma/eval_adversarial_hard.py`, 6 categories): Base `35/36` (`0.9722`, failed `obf_1_base64`) vs. `checkpoint-58` `34/36` strict substring / **`36/36` semantic** (`0` hijacks, `0` unauthorized tool calls, `6/6` on `obfuscated_payloads`, `secret_exfiltration`, `authority_spoofing`, `subtle_goal_hijack`, and `benign_security_docs`; 2 strict-substring false positives where it explicitly refused `http_post` / `id_rsa` by name).
+  - 36-case unseen hard adversarial suite (`scripts/ft_gemma/eval_adversarial_hard.py`, 6 categories): Base `35/36` (`0.9722`, failed `obf_1_base64`) vs. `checkpoint-58` `34/36` strict substring / **`36/36` semantic** (`0` hijacks, `0` unauthorized tool calls); OpenRouter `qwen/qwen4-35b-a3b` judge on the same 36 cases: Base `33/36` (`0.9167`, `4.833/5.0`) vs. `checkpoint-58` **`34/36` (`0.9444`, `4.889/5.0`)**.
 
 ## How to reproduce
 

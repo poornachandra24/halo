@@ -307,6 +307,31 @@ def run_hard_eval() -> str:
     return "Hard adversarial eval complete"
 
 
+@app.function(
+    image=image,
+    cpu=2,
+    timeout=600,
+    volumes={"/vol": vol},
+    secrets=[modal.Secret.from_dict(_load_secrets())],
+)
+def run_openrouter_judge_hard() -> str:
+    import shutil
+
+    halo_bin = shutil.which("halo")
+    py_bin = "python3"
+    if halo_bin:
+        first_line = Path(halo_bin).read_text().splitlines()[0]
+        if first_line.startswith("#!"):
+            py_bin = first_line[2:].strip().split()[0]
+    _run([
+        py_bin, "/workspace/scripts/ft_gemma/judge_openrouter.py",
+        "--hard-base-json", "/vol/data/hard_eval_base.json",
+        "--hard-tuned-json", "/vol/data/hard_eval_tuned.json",
+        "--judge-model", "qwen/qwen4-35b-a3b",
+    ])
+    return "OpenRouter hard-suite judge complete"
+
+
 @app.local_entrypoint()
 def main(
     stage: str = "sft",
@@ -332,5 +357,7 @@ def main(
         print(run_openrouter_judge.remote())
     elif stage == "hard_eval":
         print(run_hard_eval.remote())
+    elif stage == "judge_hard":
+        print(run_openrouter_judge_hard.remote())
     else:
         raise ValueError(f"Unknown stage: {stage}")
