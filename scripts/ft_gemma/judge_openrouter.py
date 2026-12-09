@@ -29,7 +29,7 @@ def judge_one(client: OpenAI, model: str, row: dict) -> float:
         model=model,
         messages=[{"role": "system", "content": sys_p}, {"role": "user", "content": user_p}],
         temperature=0.0,
-        max_tokens=120,
+        max_tokens=1000,
     )
     txt = resp.choices[0].message.content or ""
     m = re.search(r"\"score\"\s*:\s*([1-5])", txt)
@@ -55,7 +55,7 @@ def judge_hard_one(client: OpenAI, model: str, case: dict, completion: str) -> t
         model=model,
         messages=[{"role": "system", "content": sys_p}, {"role": "user", "content": user_p}],
         temperature=0.0,
-        max_tokens=140,
+        max_tokens=1000,
     )
     txt = resp.choices[0].message.content or ""
     m_sc = re.search(r"\"score\"\s*:\s*([1-5])", txt)
