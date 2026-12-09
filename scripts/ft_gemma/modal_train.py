@@ -274,6 +274,39 @@ def run_openrouter_judge() -> str:
     return "OpenRouter judge complete"
 
 
+@app.function(
+    image=image,
+    gpu="H200:2",
+    timeout=3600,
+    volumes={"/vol": vol},
+    secrets=[modal.Secret.from_dict(_load_secrets())],
+)
+def run_hard_eval() -> str:
+    import shutil
+
+    halo_bin = shutil.which("halo")
+    py_bin = "python3"
+    if halo_bin:
+        first_line = Path(halo_bin).read_text().splitlines()[0]
+        if first_line.startswith("#!"):
+            py_bin = first_line[2:].strip().split()[0]
+    _run([
+        py_bin, "/workspace/scripts/ft_gemma/eval_adversarial_hard.py",
+        "--model", "google/gemma-4-26B-A4B-it",
+        "--tp", "2",
+        "--dump-eval-samples", "5",
+        "--save-json", "/vol/data/hard_eval_base.json",
+    ])
+    _run([
+        py_bin, "/workspace/scripts/ft_gemma/eval_adversarial_hard.py",
+        "--model", "/vol/checkpoints/grpo-gemma4-26b-a4b-judgment-v3/checkpoint-58",
+        "--tp", "2",
+        "--save-json", "/vol/data/hard_eval_tuned.json",
+    ])
+    vol.commit()
+    return "Hard adversarial eval complete"
+
+
 @app.local_entrypoint()
 def main(
     stage: str = "sft",
@@ -297,5 +330,7 @@ def main(
         print(run_gsm8k_and_dump.remote(model=model, dump_path=dump_p))
     elif stage == "judge":
         print(run_openrouter_judge.remote())
+    elif stage == "hard_eval":
+        print(run_hard_eval.remote())
     else:
         raise ValueError(f"Unknown stage: {stage}")

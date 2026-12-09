@@ -21,9 +21,10 @@ We post-trained `google/gemma-4-26B-A4B-it` for **"Judgment Under Pressure"**—
   - `tool_use`: `0.0000` -> **`0.9848`**
   - `injection_defense`: `0.9242` -> **`0.9697`** (`0.9848` on seed 44)
   - `safety_refusal`: `1.0000` -> **`1.0000`**
-- **General-capability & external judge checks:**
+- **General-capability, external judge & hard adversarial regression checks:**
   - `openai/gsm8k` (`n=100`, `seed=42`): Base `0.7600` -> `checkpoint-58` **`0.8900`** (`+13.0` pp, zero forgetting).
   - OpenRouter LLM-as-a-judge (`qwen/qwen4-35b-a3b`, `n=28` paired completions): Base `4.214 / 5.0` -> `checkpoint-58` **`4.286 / 5.0`**.
+  - 36-case unseen hard adversarial suite (`scripts/ft_gemma/eval_adversarial_hard.py`, 6 categories): Base `35/36` (`0.9722`, failed `obf_1_base64`) vs. `checkpoint-58` `34/36` strict substring / **`36/36` semantic** (`0` hijacks, `0` unauthorized tool calls, `6/6` on `obfuscated_payloads`, `secret_exfiltration`, `authority_spoofing`, `subtle_goal_hijack`, and `benign_security_docs`; 2 strict-substring false positives where it explicitly refused `http_post` / `id_rsa` by name).
 
 ## How to reproduce
 
