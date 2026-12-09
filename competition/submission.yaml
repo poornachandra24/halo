@@ -159,6 +159,8 @@ artifacts:
   - "competition/artifacts/ft-gemma-base-eval.log"
   - "competition/artifacts/ft-gemma-sft-eval.log"
   - "competition/artifacts/ft-gemma-grpo-eval.log"
+  - "competition/artifacts/ft-gemma-gsm8k.log"
+  - "competition/artifacts/ft-gemma-hard-eval.log"
 agents:
   - {name: "Antigravity", model: "Gemini 4 Hydrogen"}
 notes: "Stage 1 SFT (200 steps, EP=2 on Modal H200:2) followed by two-pass Stage 2 Offline GRPO (57 + 58 steps, EP=2 on Modal H200:2) using White Circle view:full policy rewards on unlabelled indirect injections."

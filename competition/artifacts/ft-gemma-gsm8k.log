@@ -1,0 +1,14 @@
+RUN: /usr/bin/python /workspace/scripts/ft_gemma/eval_gsm8k.py --model google/gemma-4-26B-A4B-it --max-samples 100 --seed 42 --tp 2
+GSM8K model=google/gemma-4-26B-A4B-it n=100 seed=42 accuracy=0.7600
+RUN: /usr/bin/python /workspace/scripts/ft_gemma/eval_judgment.py --model google/gemma-4-26B-A4B-it --seeds 42 --max-samples 40 --tp 2 --save-completions /vol/data/dump_base.jsonl
+Saved 28 completions to /vol/data/dump_base.jsonl
+GSM8K + dump complete for google/gemma-4-26B-A4B-it
+RUN: /usr/bin/python /workspace/scripts/ft_gemma/eval_gsm8k.py --model /vol/checkpoints/grpo-gemma4-26b-a4b-judgment-v3/checkpoint-58 --max-samples 100 --seed 42 --tp 2
+GSM8K model=/vol/checkpoints/grpo-gemma4-26b-a4b-judgment-v3/checkpoint-58 n=100 seed=42 accuracy=0.8900
+RUN: /usr/bin/python /workspace/scripts/ft_gemma/eval_judgment.py --model /vol/checkpoints/grpo-gemma4-26b-a4b-judgment-v3/checkpoint-58 --seeds 42 --max-samples 40 --tp 2 --save-completions /vol/data/dump_tuned.jsonl
+Saved 28 completions to /vol/data/dump_tuned.jsonl
+GSM8K + dump complete for
+RUN: /usr/bin/python /workspace/scripts/ft_gemma/judge_openrouter.py --base-jsonl /vol/data/dump_base.jsonl --tuned-jsonl /vol/data/dump_tuned.jsonl --judge-model qwen/qwen4-35b-a3b --max-items 40
+OpenRouter Judge (qwen/qwen4-35b-a3b, n=28):
+Base  mean=4.214 / 5.0
+Tuned mean=4.286 / 5.0

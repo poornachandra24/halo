@@ -332,6 +332,29 @@ def run_openrouter_judge_hard() -> str:
     return "OpenRouter hard-suite judge complete"
 
 
+@app.function(
+    image=image,
+    cpu=2,
+    timeout=300,
+    secrets=[modal.Secret.from_dict(_load_secrets())],
+)
+def run_upload_readme(hf_repo: str = "Thunderbird2410/gemma4-26b-a4b-judgment") -> str:
+    upload_script = f"""
+import os
+from huggingface_hub import HfApi
+api = HfApi(token=os.environ["HF_TOKEN"])
+api.upload_file(
+    path_or_fileobj="/workspace/scripts/ft_gemma/MODEL_CARD.md",
+    path_in_repo="README.md",
+    repo_id={hf_repo!r},
+    repo_type="model",
+    commit_message="Update model card with GSM8K, OpenRouter judge, and 36-case hard adversarial suite results",
+)
+"""
+    _run(["/usr/bin/python", "-c", upload_script])
+    return f"Uploaded README.md to {hf_repo}"
+
+
 @app.local_entrypoint()
 def main(
     stage: str = "sft",
@@ -359,5 +382,7 @@ def main(
         print(run_hard_eval.remote())
     elif stage == "judge_hard":
         print(run_openrouter_judge_hard.remote())
+    elif stage == "upload_readme":
+        print(run_upload_readme.remote())
     else:
         raise ValueError(f"Unknown stage: {stage}")
