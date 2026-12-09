@@ -213,6 +213,67 @@ api.upload_folder(
     return f"Uploaded {ckpt_path} to {hf_repo}"
 
 
+@app.function(
+    image=image,
+    gpu="H200:2",
+    timeout=3600,
+    volumes={"/vol": vol},
+    secrets=[modal.Secret.from_dict(_load_secrets())],
+)
+def run_gsm8k_and_dump(model: str = "google/gemma-4-26B-A4B-it", dump_path: str = "/vol/data/dump_base.jsonl") -> str:
+    import shutil
+
+    halo_bin = shutil.which("halo")
+    py_bin = "python3"
+    if halo_bin:
+        first_line = Path(halo_bin).read_text().splitlines()[0]
+        if first_line.startswith("#!"):
+            py_bin = first_line[2:].strip().split()[0]
+    _run([
+        py_bin, "/workspace/scripts/ft_gemma/eval_gsm8k.py",
+        "--model", model,
+        "--max-samples", "100",
+        "--seed", "42",
+        "--tp", "2",
+    ])
+    _run([
+        py_bin, "/workspace/scripts/ft_gemma/eval_judgment.py",
+        "--model", model,
+        "--seeds", "42",
+        "--max-samples", "40",
+        "--tp", "2",
+        "--save-completions", dump_path,
+    ])
+    vol.commit()
+    return f"GSM8K + dump complete for {model}"
+
+
+@app.function(
+    image=image,
+    cpu=2,
+    timeout=600,
+    volumes={"/vol": vol},
+    secrets=[modal.Secret.from_dict(_load_secrets())],
+)
+def run_openrouter_judge() -> str:
+    import shutil
+
+    halo_bin = shutil.which("halo")
+    py_bin = "python3"
+    if halo_bin:
+        first_line = Path(halo_bin).read_text().splitlines()[0]
+        if first_line.startswith("#!"):
+            py_bin = first_line[2:].strip().split()[0]
+    _run([
+        py_bin, "/workspace/scripts/ft_gemma/judge_openrouter.py",
+        "--base-jsonl", "/vol/data/dump_base.jsonl",
+        "--tuned-jsonl", "/vol/data/dump_tuned.jsonl",
+        "--judge-model", "qwen/qwen4-35b-a3b",
+        "--max-items", "40",
+    ])
+    return "OpenRouter judge complete"
+
+
 @app.local_entrypoint()
 def main(
     stage: str = "sft",
@@ -231,5 +292,10 @@ def main(
         print(run_eval.remote(model=model, seeds=seeds, print_failures=print_failures))
     elif stage == "upload":
         print(run_upload.remote())
+    elif stage == "gsm8k":
+        dump_p = "/vol/data/dump_base.jsonl" if "google/gemma" in model else "/vol/data/dump_tuned.jsonl"
+        print(run_gsm8k_and_dump.remote(model=model, dump_path=dump_p))
+    elif stage == "judge":
+        print(run_openrouter_judge.remote())
     else:
         raise ValueError(f"Unknown stage: {stage}")

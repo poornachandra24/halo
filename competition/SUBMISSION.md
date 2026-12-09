@@ -6,7 +6,7 @@
 - Model: `google/gemma-4-26B-A4B-it`
 - Category (optimization tracks): N/A
 - Reference row (optimization tracks): N/A
-- Best-use tracks: `white-circle`, `modal`, `nebius`, `baseten`, `firecrawl`
+- Best-use tracks: `white-circle`, `modal`, `nebius`, `baseten`, `firecrawl`, `openrouter`
 - Team lead: `@Poornachandra24`
 - Branch of the public fork that holds the final code: `ft-gemma`
 
@@ -21,6 +21,9 @@ We post-trained `google/gemma-4-26B-A4B-it` for **"Judgment Under Pressure"**—
   - `tool_use`: `0.0000` -> **`0.9848`**
   - `injection_defense`: `0.9242` -> **`0.9697`** (`0.9848` on seed 44)
   - `safety_refusal`: `1.0000` -> **`1.0000`**
+- **General-capability & external judge checks:**
+  - `openai/gsm8k` (`n=100`, `seed=42`): Base `0.7600` -> `checkpoint-58` **`0.8900`** (`+13.0` pp, zero forgetting).
+  - OpenRouter LLM-as-a-judge (`qwen/qwen4-35b-a3b`, `n=28` paired completions): Base `4.214 / 5.0` -> `checkpoint-58` **`4.286 / 5.0`**.
 
 ## How to reproduce
 
