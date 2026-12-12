@@ -177,7 +177,7 @@ notes: >-
   tensors and 2,025 positions).
 limitations: >-
   Measured on HF Jobs across two separate pods (2x H200 trainer + 1x H200 vLLM) over NCCL_NET=Socket
-  (~2 GB/s TCP), where ~40 GB BF16 wire transfer saturates at ~8.5-9.0 s per sync and introduces TCP
+  (~4.4-4.7 GB/s TCP), where ~40 GB BF16 wire transfer saturates at ~8.5-9.0 s per sync and introduces TCP
   variance (head repeat 3 reached 10.866 s). Over single-node NVLink (judge environment), wire time is
   sub-second so gather-ahead, staging-stream, and async chunk pipelining are not TCP-bound.
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same

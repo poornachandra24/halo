@@ -44,7 +44,7 @@ nothing
 
 ## Limits
 
-Measured across two separate HF Jobs pods (`2x H200` trainer + `1x H200` vLLM) over `NCCL_NET=Socket` (`~2 GB/s` TCP), where transferring ~40 GB BF16 weights saturates the wire at ~8.5–9.0 s per sync and introduces TCP variance (`head repeat 3` reached `10.866 s`). On single-node NVLink (judge rerun environment), wire transfer is sub-second so gather-ahead, staging stream, and chunk pipelining are not TCP-bound.
+Measured across two separate HF Jobs pods (`2x H200` trainer + `1x H200` vLLM) over `NCCL_NET=Socket` (`~4.4–4.7 GB/s` TCP), where transferring ~40 GB BF16 weights saturates the wire at ~8.5–9.0 s per sync and introduces TCP variance (`head repeat 3` reached `10.866 s`). On single-node NVLink (judge rerun environment), wire transfer is sub-second so gather-ahead, staging stream, and chunk pipelining are not TCP-bound.
 
 ## Acknowledgment
 
