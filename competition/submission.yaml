@@ -74,7 +74,7 @@ result:
   value: 0.9776
   repeats: 3
   seed: 42
-  conditions: "2x H200 (Modal), stratified eval split (n=200 from Thunderbird2410/judgment-under-pressure-grpo eval), temperature=0.2, top_p=0.95, seeds=[42, 43, 44]"
+  conditions: "2x H200 (Modal), stratified eval split (n=134: 66 tool-use, 66 injection-defense, 2 safety-refusal from Thunderbird2410/judgment-under-pressure-grpo eval), temperature=0.2, top_p=0.95, seeds=[42, 43, 44]"
   points:
     - {label: "Overall median (3 seeds)", baseline: 0.4701, value: 0.9776}
     - {label: "Overall mean (3 seeds)", baseline: 0.4701, value: 0.9801}
@@ -164,7 +164,7 @@ artifacts:
 agents:
   - {name: "Antigravity", model: "Gemini 4 Hydrogen"}
 notes: "Stage 1 SFT (200 steps, EP=2 on Modal H200:2) followed by two-pass Stage 2 Offline GRPO (57 + 58 steps, EP=2 on Modal H200:2) using White Circle view:full policy rewards on unlabelled indirect injections."
-limitations: "Evaluated on our decontaminated 200-sample stratified held-out eval split; gated external datasets (xlam-60k, xstest-response, wildguardmix) were replaced with open equivalents and synthetic episodes."
+limitations: "Evaluated on our decontaminated 134-sample stratified held-out eval split (66 tool-use, 66 injection-defense, 2 safety-refusal); gated external datasets (xlam-60k, xstest-response, wildguardmix) were replaced with open equivalents and synthetic episodes."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
